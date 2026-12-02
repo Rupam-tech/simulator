@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05070c" />
+  <title>M4 CS | Digital Cockpit Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="boot" class="boot">
+    <div class="boot-mark"><span class="m-stripes"><i></i><i></i><i></i></span><b>M</b></div>
+    <div class="boot-line"><span></span></div>
+    <p> MOTORSPORT · DIGITAL EXPERIENCE </p>
+  </div>
+
+  <main id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand"><span class="m-mini"><i></i><i></i><i></i></span><strong>M4 <em>CS</em></strong><small> DIGITAL COCKPIT</small></div>
+      <div class="top-status"><span class="live-dot"></span><span id="engine-label">ENGINE OFF</span><span class="top-divider"></span><span id="clock">--:--</span></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="sound-toggle" title="Mute / unmute">♫</button>
+        <button class="icon-btn" id="fullscreen" title="Fullscreen">⛶</button>
+        <button class="icon-btn" id="settings-open" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <section class="cockpit">
+      <section class="cluster-panel">
+        <div class="cluster-heading"><span>DRIVER INFORMATION</span><span id="mode-label" class="mode-pill">COMFORT</span></div>
+        <div class="gauges">
+          <div class="gauge-wrap">
+            <canvas id="tachometer" width="560" height="560" aria-label="RPM tachometer"></canvas>
+            <div class="gauge-center left-center"><span class="gauge-caption">ENGINE SPEED</span><strong id="rpm-value">0</strong><small>RPM × 1000</small></div>
+          </div>
+          <div class="speed-core">
+            <div class="speed-overline">M PERFORMANCE</div>
+            <div class="speed-value" id="speed-value">0</div>
+            <div class="speed-unit">KM/H</div>
+            <div class="gear-box"><span id="gear-value">N</span><small>GEAR</small></div>
+            <div class="speed-bottom"><span>ODO <b id="odo">012845</b> km</span><span>TRIP <b id="trip">000.0</b> km</span></div>
+          </div>
+          <div class="gauge-wrap">
+            <canvas id="speedometer" width="560" height="560" aria-label="Speedometer"></canvas>
+            <div class="gauge-center right-center"><span class="gauge-caption">VEHICLE SPEED</span><strong id="speed-small">0</strong><small>KM/H</small></div>
+          </div>
+        </div>
+
+        <div class="mobile-controls" aria-label="Phone driving controls">
+          <div class="mobile-steering">
+            <button type="button" data-touch="left" aria-label="Steer left">◀</button>
+            <button type="button" data-touch="right" aria-label="Steer right">▶</button>
+          </div>
+          <div class="mobile-pedals">
+            <button type="button" class="mobile-brake" data-touch="brake" aria-label="Brake"><span>BRAKE</span></button>
+            <button type="button" class="mobile-throttle" data-touch="throttle" aria-label="Accelerator"><span>GO</span></button>
+          </div>
+          <div class="mobile-gears">
+            <button type="button" id="mobile-gear-down" aria-label="Gear down">− GEAR</button>
+            <button type="button" id="mobile-gear-up" aria-label="Gear up">GEAR +</button>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <div class="status-cell"><span class="status-icon">🌡</span><div><small>COOLANT</small><b id="temp">90°C</b></div></div>
+          <div class="status-cell"><span class="status-icon">⛽</span><div><small>FUEL</small><b id="fuel">82%</b></div><div class="mini-meter"><i id="fuel-bar"></i></div></div>
+          <div class="status-cell"><span class="status-icon">▰</span><div><small>BATTERY</small><b id="voltage">12.6 V</b></div></div>
+          <div class="status-cell"><span class="status-icon">◉</span><div><small>DRIVE</small><b id="drive-state">PARKED</b></div></div>
+        </div>
+
+        <div class="indicator-row">
+          <div class="turn-indicator" id="left-indicator">◀</div>
+          <div class="warning-lights">
+            <span id="abs-light">ABS</span><span id="tc-light">TC</span><span id="seat-light">SEAT</span><span id="door-light">DOOR</span><span id="brake-light">BRAKE</span>
+          </div>
+          <div class="turn-indicator" id="right-indicator">▶</div>
+        </div>
+      </section>
+
+      <aside class="right-panel">
+        <div class="car-card">
+          <div class="card-head"><span>LIVE VEHICLE</span><span class="tiny-tag">3D VIEW</span></div>
+          <div id="three-stage"><div class="stage-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
+          <div class="view-controls">
+            <button data-view="front">FRONT</button><button data-view="side">SIDE</button><button data-view="rear">REAR</button><button data-view="reset" class="active">360°</button>
+          </div>
+        </div>
+        <div class="drive-card">
+          <div class="card-head"><span>DRIVING DYNAMICS</span><span id="throttle-readout">THROTTLE 0%</span></div>
+          <div class="drive-modes">
+            <button class="mode active" data-mode="COMFORT">COMFORT</button>
+            <button class="mode" data-mode="SPORT">SPORT</button>
+            <button class="mode" data-mode="SPORT PLUS">SPORT+</button>
+            <button class="mode" data-mode="TRACK">TRACK</button>
+          </div>
+          <div class="pedal-row">
+            <div class="pedal"><span>THROTTLE</span><div class="pedal-track"><i id="throttle-bar"></i></div><b id="throttle-number">0%</b></div>
+            <div class="pedal"><span>BRAKE</span><div class="pedal-track brake-track"><i id="brake-bar"></i></div><b id="brake-number">0%</b></div>
+          </div>
+          <div class="sim-hint"><span class="key">W</span>/<span class="key">↑</span> ACCELERATE <span class="key">S</span>/<span class="key">↓</span> BRAKE <span class="key">A</span>/<span class="key">D</span> STEER</div>
+        </div>
+        <div class="control-card">
+          <div class="card-head"><span>VEHICLE CONTROLS</span><span class="tiny-tag">SIMULATION</span></div>
+          <div class="control-buttons">
+            <button id="start-engine" class="start-btn"><span class="start-led"></span> ENGINE START</button>
+            <button id="gear-down-btn" class="control-btn">− GEAR</button>
+            <button id="gear-up-btn" class="control-btn">GEAR +</button>
+            <button id="left-btn" class="control-btn">◀ INDICATOR</button>
+            <button id="right-btn" class="control-btn">INDICATOR ▶</button>
+            <button id="hazard-btn" class="control-btn hazard">⚠ HAZARD</button>
+            <button id="handbrake-btn" class="control-btn">▣ HANDBRAKE</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="bottom-bar">
+      <div class="bottom-left"><span class="footer-mark">M</span><span>BMW M4 CS INSPIRED SIMULATOR</span><span class="footer-muted">NOT CONNECTED TO A REAL VEHICLE</span></div>
+      <div class="bottom-right"><span id="message">SYSTEM READY · PRESS ENGINE START</span><span class="footer-sep"></span><span>WEB SIM v1.0</span></div>
+    </footer>
+  </main>
+
+  <div id="settings" class="modal hidden">
+    <div class="settings-panel">
+      <div class="settings-head"><div><small>COCKPIT CONFIGURATION</small><h2>Settings</h2></div><button id="settings-close" class="icon-btn">✕</button></div>
+      <label class="setting-line"><span>Audio volume</span><input id="volume" type="range" min="0" max="1" step=".01" value=".35"></label>
+      <label class="setting-line"><span>Dashboard brightness</span><input id="brightness" type="range" min=".55" max="1.25" step=".01" value="1"></label>
+      <label class="setting-line"><span>Metric units</span><strong>KM/H · °C</strong></label>
+      <p class="settings-note">All vehicle readings are generated by the local JavaScript driving model. No OBD, ESP32 or vehicle connection is active.</p>
+    </div>
+  </div>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
